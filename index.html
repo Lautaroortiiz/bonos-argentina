@@ -851,7 +851,7 @@
   }
 
   const tendencia =
-    calcularRegresionPolinomica(puntos);
+   calcularRegresionLogaritmica(puntos);
 
   graficoCurva = new Chart(
     document.getElementById("grafico-curva"),
@@ -860,16 +860,28 @@
       data: {
         datasets: [
           {
-            label: "Bonos argentinos",
-            data: puntos,
-            pointRadius: 7,
-            pointHoverRadius: 10,
-            backgroundColor: "#2563eb",
-            borderColor: "#173b74",
-            borderWidth: 2,
-            showLine: false,
-            order: 1
-          },
+  label: "Bonos argentinos",
+  data: puntos,
+  pointRadius: 7,
+  pointHoverRadius: 10,
+  backgroundColor: "#699AC2",
+  borderColor: "#699AC2",
+  borderWidth: 2,
+  showLine: false,
+  order: 1
+},
+{
+  type: "line",
+  label: "Tendencia logarítmica",
+  data: tendencia,
+  parsing: false,
+  pointRadius: 0,
+  borderColor: "#B3D2E6",
+  borderWidth: 4,
+  tension: 0.25,
+  fill: false,
+  order: 2
+},
           {
             type: "line",
             label: "Tendencia por regresión",
