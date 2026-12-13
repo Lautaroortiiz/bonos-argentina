@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>AL30 | Lautaro Finanzas</title>
+  <title>Bonos argentinos | Lautaro Finanzas</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
@@ -19,6 +19,7 @@
       --borde: #e2e8f0;
       --azul: #2563eb;
       --azul-oscuro: #173b74;
+      --azul-claro: #eff6ff;
       --verde: #0f9f6e;
       --rojo: #dc3545;
       --sombra: 0 12px 30px rgba(20, 42, 74, 0.08);
@@ -36,9 +37,9 @@
     }
 
     header {
-      background: linear-gradient(135deg, #102a56, #2255a4);
-      color: white;
       padding: 26px 20px;
+      color: white;
+      background: linear-gradient(135deg, #102a56, #2255a4);
     }
 
     .contenedor {
@@ -109,7 +110,7 @@
     }
 
     .boton-salir {
-      padding: 9px 14px;
+      padding: 10px 15px;
       background: #e8eef8;
       color: var(--azul-oscuro);
     }
@@ -133,38 +134,82 @@
       margin-bottom: 20px;
     }
 
-    .titulo-bono h2 {
+    .barra-superior h2 {
       margin: 0;
       font-size: 30px;
     }
 
-    .titulo-bono p {
+    .barra-superior p {
       margin: 6px 0 0;
       color: var(--muted);
     }
 
-    .resumen {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .tarjeta-resumen {
-      padding: 18px;
-    }
-
-    .etiqueta {
+    .estado {
+      padding: 30px;
+      text-align: center;
       color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
     }
 
-    .valor-grande {
-      display: block;
-      margin-top: 8px;
-      font-size: 25px;
+    .seccion {
+      margin-bottom: 20px;
+      padding: 22px;
+    }
+
+    .seccion h3 {
+      margin: 0 0 7px;
+    }
+
+    .descripcion {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tabla-contenedor {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 850px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--borde);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      background: #f8fafc;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    tbody tr:hover {
+      background: var(--azul-claro);
+    }
+
+    tbody tr.seleccionado {
+      background: #dbeafe;
+    }
+
+    .ticker {
+      color: var(--azul-oscuro);
       font-weight: 800;
     }
 
@@ -176,20 +221,68 @@
       color: var(--rojo);
     }
 
-    .principal {
+    .grafico-contenedor {
+      position: relative;
+      height: 390px;
+    }
+
+    .detalle-cabecera {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+
+    .detalle-cabecera h3 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    .detalle-cabecera p {
+      margin: 5px 0 0;
+      color: var(--muted);
+    }
+
+    .resumen {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+
+    .tarjeta-resumen {
+      padding: 18px;
+      box-shadow: none;
+    }
+
+    .etiqueta {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .valor-grande {
+      display: block;
+      margin-top: 8px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .detalle-grid {
       display: grid;
       grid-template-columns: 380px minmax(0, 1fr);
       gap: 20px;
-      align-items: stretch;
+      margin-top: 20px;
     }
 
-    .tabla-panel,
-    .grafico-panel {
+    .datos-tecnicos,
+    .historico {
       padding: 22px;
     }
 
-    .tabla-panel h3,
-    .grafico-panel h3,
+    .datos-tecnicos h3,
     .historico h3 {
       margin: 0 0 18px;
     }
@@ -214,44 +307,38 @@
       text-align: right;
     }
 
-    .grafico-contenedor {
-      position: relative;
-      height: 390px;
+    .aviso {
+      padding: 14px;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      color: #1e3a8a;
+      background: #eff6ff;
+      font-size: 14px;
     }
 
-    .historico {
-      margin-top: 20px;
-      padding: 22px;
-    }
-
-    .historico .grafico-contenedor {
-      height: 330px;
-    }
-
-    .estado {
-      padding: 30px;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    @media (max-width: 900px) {
+    @media (max-width: 1000px) {
       .resumen {
         grid-template-columns: repeat(2, 1fr);
       }
 
-      .principal {
+      .detalle-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 600px) {
+      .barra-superior,
+      .detalle-cabecera {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
       .resumen {
         grid-template-columns: 1fr;
       }
 
-      .barra-superior {
-        align-items: flex-start;
-        flex-direction: column;
+      .grafico-contenedor {
+        height: 320px;
       }
     }
   </style>
@@ -261,7 +348,7 @@
   <header>
     <div class="contenedor">
       <h1>Lautaro Finanzas</h1>
-      <p>Análisis de bonos argentinos</p>
+      <p>Análisis y comparación de bonos argentinos</p>
     </div>
   </header>
 
@@ -272,10 +359,20 @@
 
       <form id="form-login">
         <label for="email">Correo electrónico</label>
-        <input id="email" type="email" required autocomplete="email">
+        <input
+          id="email"
+          type="email"
+          required
+          autocomplete="email"
+        >
 
         <label for="password">Contraseña</label>
-        <input id="password" type="password" required autocomplete="current-password">
+        <input
+          id="password"
+          type="password"
+          required
+          autocomplete="current-password"
+        >
 
         <button class="boton-principal" type="submit">
           Iniciar sesión
@@ -287,9 +384,11 @@
 
     <section id="contenido">
       <div class="barra-superior">
-        <div class="titulo-bono">
-          <h2 id="titulo">AL30</h2>
-          <p id="subtitulo">Cargando información...</p>
+        <div>
+          <h2>Bonos argentinos</h2>
+          <p>
+            Comparación de precios, rendimientos, duración y vencimientos
+          </p>
         </div>
 
         <button id="salir" class="boton-salir" type="button">
@@ -298,104 +397,133 @@
       </div>
 
       <div id="estado" class="panel estado">
-        Cargando datos del AL30...
+        Cargando bonos...
       </div>
 
-      <div id="dashboard" style="display:none">
-        <div class="resumen">
-          <article class="panel tarjeta-resumen">
-            <span class="etiqueta">Precio</span>
-            <strong id="precio" class="valor-grande">—</strong>
-          </article>
+      <div id="dashboard" style="display: none;">
+        <section class="panel seccion">
+          <h3>Tabla general</h3>
+          <p class="descripcion">
+            Selecciona un bono para consultar su información individual.
+          </p>
 
-          <article class="panel tarjeta-resumen">
-            <span class="etiqueta">Variación diaria</span>
-            <strong id="variacion" class="valor-grande">—</strong>
-          </article>
+          <div class="tabla-contenedor">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bono</th>
+                  <th>Precio</th>
+                  <th>TIR</th>
+                  <th>TNA</th>
+                  <th>Duración</th>
+                  <th>Vencimiento</th>
+                </tr>
+              </thead>
 
-          <article class="panel tarjeta-resumen">
-            <span class="etiqueta">TIR</span>
-            <strong id="tir" class="valor-grande">—</strong>
-          </article>
+              <tbody id="tabla-bonos"></tbody>
+            </table>
+          </div>
+        </section>
 
-          <article class="panel tarjeta-resumen">
-            <span class="etiqueta">Vencimiento</span>
-            <strong id="vencimiento" class="valor-grande">—</strong>
-          </article>
-        </div>
+        <section class="panel seccion">
+          <h3>Curva TIR-vencimiento</h3>
+          <p class="descripcion">
+            Cada punto representa un bono. El eje horizontal indica el
+            vencimiento y el eje vertical muestra la TIR.
+          </p>
 
-        <div class="principal">
-          <section class="panel tabla-panel">
-            <h3>Datos técnicos</h3>
-
-            <div class="fila">
-              <span>TIR</span>
-              <strong id="tabla-tir">—</strong>
-            </div>
-
-            <div class="fila">
-              <span>TNA</span>
-              <strong id="tabla-tna">—</strong>
-            </div>
-
-            <div class="fila">
-              <span>Paridad</span>
-              <strong id="paridad">—</strong>
-            </div>
-
-            <div class="fila">
-              <span>Valor técnico</span>
-              <strong id="valor-tecnico">—</strong>
-            </div>
-
-            <div class="fila">
-              <span>Valor residual</span>
-              <strong id="valor-residual">—</strong>
-            </div>
-
-            <div class="fila">
-              <span>Interés corrido</span>
-              <strong id="interes-corrido">—</strong>
-            </div>
-
-            <div class="fila">
-              <span>Duración modificada</span>
-              <strong id="duracion">—</strong>
-            </div>
-
-            <div class="fila">
-              <span>Volumen</span>
-              <strong id="volumen">—</strong>
-            </div>
-
-            <div class="fila">
-              <span>Apertura</span>
-              <strong id="apertura">—</strong>
-            </div>
-
-            <div class="fila">
-              <span>Mínimo / Máximo</span>
-              <strong id="rango">—</strong>
-            </div>
-
-            <div class="fila">
-              <span>Legislación</span>
-              <strong id="legislacion">—</strong>
-            </div>
-          </section>
-
-          <section class="panel grafico-panel">
-            <h3>TIR y vencimiento</h3>
-            <div class="grafico-contenedor">
-              <canvas id="grafico-curva"></canvas>
-            </div>
-          </section>
-        </div>
-
-        <section class="panel historico">
-          <h3>Precio histórico del AL30</h3>
           <div class="grafico-contenedor">
-            <canvas id="grafico-precio"></canvas>
+            <canvas id="grafico-curva"></canvas>
+          </div>
+        </section>
+
+        <section id="detalle-bono">
+          <div class="detalle-cabecera">
+            <div>
+              <h3 id="detalle-ticker">Selecciona un bono</h3>
+              <p id="detalle-nombre">
+                Aquí aparecerá su información individual.
+              </p>
+            </div>
+          </div>
+
+          <div class="resumen">
+            <article class="panel tarjeta-resumen">
+              <span class="etiqueta">Precio</span>
+              <strong id="detalle-precio" class="valor-grande">—</strong>
+            </article>
+
+            <article class="panel tarjeta-resumen">
+              <span class="etiqueta">TIR</span>
+              <strong id="detalle-tir" class="valor-grande">—</strong>
+            </article>
+
+            <article class="panel tarjeta-resumen">
+              <span class="etiqueta">TNA</span>
+              <strong id="detalle-tna" class="valor-grande">—</strong>
+            </article>
+
+            <article class="panel tarjeta-resumen">
+              <span class="etiqueta">Duración modificada</span>
+              <strong id="detalle-duracion" class="valor-grande">—</strong>
+            </article>
+
+            <article class="panel tarjeta-resumen">
+              <span class="etiqueta">Vencimiento</span>
+              <strong id="detalle-vencimiento" class="valor-grande">—</strong>
+            </article>
+          </div>
+
+          <div class="detalle-grid">
+            <section class="panel datos-tecnicos">
+              <h3>Datos técnicos</h3>
+
+              <div class="fila">
+                <span>Ticker</span>
+                <strong id="tecnico-ticker">—</strong>
+              </div>
+
+              <div class="fila">
+                <span>Precio</span>
+                <strong id="tecnico-precio">—</strong>
+              </div>
+
+              <div class="fila">
+                <span>TIR</span>
+                <strong id="tecnico-tir">—</strong>
+              </div>
+
+              <div class="fila">
+                <span>TNA</span>
+                <strong id="tecnico-tna">—</strong>
+              </div>
+
+              <div class="fila">
+                <span>Duración modificada</span>
+                <strong id="tecnico-duracion">—</strong>
+              </div>
+
+              <div class="fila">
+                <span>Fecha de vencimiento</span>
+                <strong id="tecnico-vencimiento">—</strong>
+              </div>
+            </section>
+
+            <section class="panel historico">
+              <h3 id="titulo-historico">Precio histórico</h3>
+
+              <div id="aviso-historico" class="aviso">
+                Selecciona un bono para cargar sus cotizaciones.
+              </div>
+
+              <div
+                id="contenedor-historico"
+                class="grafico-contenedor"
+                style="display: none;"
+              >
+                <canvas id="grafico-precio"></canvas>
+              </div>
+            </section>
           </div>
         </section>
       </div>
@@ -421,11 +549,90 @@
     const dashboard = document.getElementById("dashboard");
     const estado = document.getElementById("estado");
     const mensaje = document.getElementById("mensaje");
+    const tablaBonos = document.getElementById("tabla-bonos");
 
-    let graficoCurva;
-    let graficoPrecio;
+    let bonos = [];
+    let bonoSeleccionado = null;
+    let graficoCurva = null;
+    let graficoPrecio = null;
 
-    function numero(valor, decimales = 3) {
+    function obtener(objeto, nombres) {
+      for (const nombre of nombres) {
+        if (
+          objeto &&
+          objeto[nombre] !== undefined &&
+          objeto[nombre] !== null
+        ) {
+          return objeto[nombre];
+        }
+      }
+
+      return null;
+    }
+
+    function tickerDe(bono) {
+      const ticker = obtener(
+        bono,
+        ["Ticker", "ticker", "Simbolo", "simbolo"]
+      );
+
+      return ticker ? String(ticker).toUpperCase() : "—";
+    }
+
+    function precioDe(bono) {
+      return obtener(
+        bono,
+        ["Precio", "precio", "Ultimo", "ultimo"]
+      );
+    }
+
+    function tirDe(bono) {
+      return obtener(
+        bono,
+        ["tir", "TIR", "Tir"]
+      );
+    }
+
+    function tnaDe(bono) {
+      return obtener(
+        bono,
+        ["tna", "TNA", "Tna"]
+      );
+    }
+
+    function duracionDe(bono) {
+      return obtener(
+        bono,
+        [
+          "duracion_modificada",
+          "Duracion_modificada",
+          "Duracion_Modificada",
+          "duracion",
+          "Duracion"
+        ]
+      );
+    }
+
+    function vencimientoDe(bono) {
+      return obtener(
+        bono,
+        [
+          "Fecha_vencimiento",
+          "fecha_vencimiento",
+          "Vencimiento",
+          "vencimiento"
+        ]
+      );
+    }
+
+    function nombreDe(bono) {
+      return obtener(
+        bono,
+        ["Nombre", "nombre", "Descripcion", "descripcion"]
+      ) || "Bono soberano argentino";
+    }
+
+    function numero(valor, decimales = 2) {
       const n = Number(valor);
 
       if (!Number.isFinite(n)) {
@@ -443,7 +650,13 @@
         return "—";
       }
 
-      return new Date(valor).toLocaleDateString("es-AR", {
+      const fecha = new Date(valor);
+
+      if (Number.isNaN(fecha.getTime())) {
+        return "—";
+      }
+
+      return fecha.toLocaleDateString("es-AR", {
         timeZone: "UTC"
       });
     }
@@ -456,117 +669,86 @@
     async function cargarDatos() {
       estado.style.display = "block";
       dashboard.style.display = "none";
-      estado.textContent = "Cargando datos del AL30...";
+      estado.textContent = "Cargando tabla general de bonos...";
 
-      const fichaRespuesta = await cliente
-        .from("AL30_FICHA_COMPLETA")
-        .select("*")
-        .single();
+      const respuesta = await cliente
+        .from("BONOS_RESUMEN")
+        .select("*");
 
-      if (fichaRespuesta.error) {
+      if (respuesta.error) {
         estado.textContent =
-          "No se pudo cargar la ficha: " +
-          fichaRespuesta.error.message;
+          "No se pudieron cargar los bonos: " +
+          respuesta.error.message;
         return;
       }
 
-      const historicoRespuesta = await cliente
-        .from("AL30_COTIZACIONES")
-        .select("Fecha_hora, Precio")
-        .order("Fecha_hora", { ascending: true });
+      bonos = respuesta.data || [];
 
-      if (historicoRespuesta.error) {
+      if (bonos.length === 0) {
         estado.textContent =
-          "No se pudo cargar el histórico: " +
-          historicoRespuesta.error.message;
+          "La vista BONOS_RESUMEN no devolvió registros.";
         return;
       }
 
-      completarFicha(fichaRespuesta.data);
-      construirGraficos(
-        fichaRespuesta.data,
-        historicoRespuesta.data
-      );
+      bonos.sort((a, b) => {
+        const fechaA = new Date(vencimientoDe(a)).getTime();
+        const fechaB = new Date(vencimientoDe(b)).getTime();
+
+        return fechaA - fechaB;
+      });
+
+      construirTabla();
+      construirCurva();
 
       estado.style.display = "none";
       dashboard.style.display = "block";
+
+      seleccionarBono(bonos[0]);
     }
 
-    function completarFicha(ficha) {
-      const variacion = Number(ficha.Variacion);
-      const claseVariacion =
-        variacion >= 0 ? "positivo" : "negativo";
+    function construirTabla() {
+      tablaBonos.innerHTML = "";
 
-      document.getElementById("titulo").textContent =
-        ficha.Ticker.toUpperCase();
+      bonos.forEach(bono => {
+        const fila = document.createElement("tr");
+        const ticker = tickerDe(bono);
 
-      document.getElementById("subtitulo").textContent =
-        ficha.Nombre +
-        " · Última actualización: " +
-        fechaArgentina(ficha.Fecha_hora);
+        fila.dataset.ticker = ticker;
 
-      document.getElementById("precio").textContent =
-        "USD " + numero(ficha.Precio, 3);
+        fila.innerHTML = `
+          <td class="ticker">${ticker}</td>
+          <td>USD ${numero(precioDe(bono), 3)}</td>
+          <td>${numero(tirDe(bono), 3)} %</td>
+          <td>${numero(tnaDe(bono), 3)} %</td>
+          <td>${numero(duracionDe(bono), 3)} años</td>
+          <td>${fechaArgentina(vencimientoDe(bono))}</td>
+        `;
 
-      const elementoVariacion =
-        document.getElementById("variacion");
+        fila.addEventListener("click", () => {
+          seleccionarBono(bono);
+        });
 
-      elementoVariacion.textContent =
-        numero(ficha.Variacion, 3) + " %";
-
-      elementoVariacion.className =
-        "valor-grande " + claseVariacion;
-
-      document.getElementById("tir").textContent =
-        numero(ficha.tir, 3) + " %";
-
-      document.getElementById("vencimiento").textContent =
-        fechaArgentina(ficha.Fecha_vencimiento);
-
-      document.getElementById("tabla-tir").textContent =
-        numero(ficha.tir, 3) + " %";
-
-      document.getElementById("tabla-tna").textContent =
-        numero(ficha.tna, 3) + " %";
-
-      document.getElementById("paridad").textContent =
-        numero(ficha.paridad, 3) + " %";
-
-      document.getElementById("valor-tecnico").textContent =
-        numero(ficha.valor_tecnico, 3);
-
-      document.getElementById("valor-residual").textContent =
-        numero(ficha.valor_residual, 3);
-
-      document.getElementById("interes-corrido").textContent =
-        numero(ficha.interes_corrido, 3);
-
-      document.getElementById("duracion").textContent =
-        numero(ficha.duracion_modificada, 3) + " años";
-
-      document.getElementById("volumen").textContent =
-        numero(ficha.Volumen, 0);
-
-      document.getElementById("apertura").textContent =
-        numero(ficha.Apertura, 3);
-
-      document.getElementById("rango").textContent =
-        numero(ficha.Minimo, 3) +
-        " / " +
-        numero(ficha.Maximo, 3);
-
-      document.getElementById("legislacion").textContent =
-        ficha.Legislacion || "—";
+        tablaBonos.appendChild(fila);
+      });
     }
 
-    function construirGraficos(ficha, historico) {
+    function construirCurva() {
       if (graficoCurva) {
         graficoCurva.destroy();
       }
 
-      if (graficoPrecio) {
-        graficoPrecio.destroy();
-      }
+      const puntos = bonos
+        .map(bono => ({
+          x: vencimientoDe(bono),
+          y: Number(tirDe(bono)),
+          ticker: tickerDe(bono)
+        }))
+        .filter(punto => {
+          return (
+            punto.x &&
+            Number.isFinite(punto.y)
+          );
+        });
 
       graficoCurva = new Chart(
         document.getElementById("grafico-curva"),
@@ -575,15 +757,10 @@
           data: {
             datasets: [
               {
-                label: ficha.Ticker.toUpperCase(),
-                data: [
-                  {
-                    x: ficha.Fecha_vencimiento,
-                    y: Number(ficha.tir)
-                  }
-                ],
-                pointRadius: 9,
-                pointHoverRadius: 11,
+                label: "Bonos argentinos",
+                data: puntos,
+                pointRadius: 7,
+                pointHoverRadius: 10,
                 backgroundColor: "#2563eb",
                 borderColor: "#173b74",
                 borderWidth: 2
@@ -593,14 +770,32 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            onClick(evento, elementos) {
+              if (!elementos.length) {
+                return;
+              }
+
+              const indice = elementos[0].index;
+              const punto = puntos[indice];
+
+              const bono = bonos.find(
+                item => tickerDe(item) === punto.ticker
+              );
+
+              if (bono) {
+                seleccionarBono(bono);
+              }
+            },
             plugins: {
               tooltip: {
                 callbacks: {
                   label(contexto) {
+                    const punto = contexto.raw;
+
                     return (
-                      ficha.Ticker.toUpperCase() +
+                      punto.ticker +
                       ": TIR " +
-                      numero(contexto.raw.y, 3) +
+                      numero(punto.y, 3) +
                       " %"
                     );
                   }
@@ -615,7 +810,7 @@
                 },
                 title: {
                   display: true,
-                  text: "Vencimiento"
+                  text: "Fecha de vencimiento"
                 }
               },
               y: {
@@ -628,21 +823,146 @@
           }
         }
       );
+    }
+
+    async function seleccionarBono(bono) {
+      bonoSeleccionado = bono;
+
+      const ticker = tickerDe(bono);
+      const precio = precioDe(bono);
+      const tir = tirDe(bono);
+      const tna = tnaDe(bono);
+      const duracion = duracionDe(bono);
+      const vencimiento = vencimientoDe(bono);
+
+      document
+        .querySelectorAll("#tabla-bonos tr")
+        .forEach(fila => {
+          fila.classList.toggle(
+            "seleccionado",
+            fila.dataset.ticker === ticker
+          );
+        });
+
+      document.getElementById("detalle-ticker").textContent =
+        ticker;
+
+      document.getElementById("detalle-nombre").textContent =
+        nombreDe(bono);
+
+      document.getElementById("detalle-precio").textContent =
+        "USD " + numero(precio, 3);
+
+      document.getElementById("detalle-tir").textContent =
+        numero(tir, 3) + " %";
+
+      document.getElementById("detalle-tna").textContent =
+        numero(tna, 3) + " %";
+
+      document.getElementById("detalle-duracion").textContent =
+        numero(duracion, 3) + " años";
+
+      document.getElementById("detalle-vencimiento").textContent =
+        fechaArgentina(vencimiento);
+
+      document.getElementById("tecnico-ticker").textContent =
+        ticker;
+
+      document.getElementById("tecnico-precio").textContent =
+        "USD " + numero(precio, 3);
+
+      document.getElementById("tecnico-tir").textContent =
+        numero(tir, 3) + " %";
+
+      document.getElementById("tecnico-tna").textContent =
+        numero(tna, 3) + " %";
+
+      document.getElementById("tecnico-duracion").textContent =
+        numero(duracion, 3) + " años";
+
+      document.getElementById("tecnico-vencimiento").textContent =
+        fechaArgentina(vencimiento);
+
+      document.getElementById("titulo-historico").textContent =
+        "Precio histórico de " + ticker;
+
+      await cargarHistorico(ticker);
+
+      document
+        .getElementById("detalle-bono")
+        .scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+    }
+
+    async function cargarHistorico(ticker) {
+      const aviso =
+        document.getElementById("aviso-historico");
+
+      const contenedor =
+        document.getElementById("contenedor-historico");
+
+      aviso.style.display = "block";
+      contenedor.style.display = "none";
+      aviso.textContent =
+        "Cargando cotizaciones de " + ticker + "...";
+
+      const respuesta = await cliente
+        .from("BONOS_COTIZACIONES")
+        .select("*")
+        .eq("Ticker", ticker)
+        .order("Fecha_hora", { ascending: true });
+
+      if (respuesta.error) {
+        aviso.textContent =
+          "No se pudo cargar el histórico: " +
+          respuesta.error.message;
+        return;
+      }
+
+      const historico = respuesta.data || [];
+
+      if (historico.length === 0) {
+        aviso.textContent =
+          "No hay cotizaciones históricas para " + ticker + ".";
+        return;
+      }
+
+      construirGraficoPrecio(ticker, historico);
+
+      aviso.style.display = "none";
+      contenedor.style.display = "block";
+    }
+
+    function construirGraficoPrecio(ticker, historico) {
+      if (graficoPrecio) {
+        graficoPrecio.destroy();
+      }
+
+      const fechas = historico.map(fila => {
+        return obtener(
+          fila,
+          ["Fecha_hora", "fecha_hora", "Fecha", "fecha"]
+        );
+      });
+
+      const precios = historico.map(fila => {
+        return Number(
+          obtener(fila, ["Precio", "precio"])
+        );
+      });
 
       graficoPrecio = new Chart(
         document.getElementById("grafico-precio"),
         {
           type: "line",
           data: {
-            labels: historico.map(
-              fila => fila.Fecha_hora
-            ),
+            labels: fechas,
             datasets: [
               {
-                label: "Precio USD",
-                data: historico.map(
-                  fila => Number(fila.Precio)
-                ),
+                label: ticker + " · Precio USD",
+                data: precios,
                 borderColor: "#2563eb",
                 backgroundColor: "rgba(37, 99, 235, 0.12)",
                 borderWidth: 2,
@@ -717,9 +1037,11 @@
       .getElementById("salir")
       .addEventListener("click", async () => {
         await cliente.auth.signOut();
+
         mostrarSesion(false);
         dashboard.style.display = "none";
         estado.style.display = "block";
+        estado.textContent = "Cargando bonos...";
       });
 
     async function iniciar() {
