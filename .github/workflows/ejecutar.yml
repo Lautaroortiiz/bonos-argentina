@@ -2,8 +2,6 @@ name: Automatizar bonos
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 */3 * * *"
 
 jobs:
   ejecutar:
@@ -18,5 +16,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Ejecutar programa
+      - name: Instalar dependencias
+        run: pip install supabase
+
+      - name: Probar conexión con Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: python main.py
