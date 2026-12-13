@@ -426,11 +426,13 @@
         </section>
 
         <section class="panel seccion">
-          <h3>Curva TIR-vencimiento</h3>
-          <p class="descripcion">
-            Cada punto representa un bono. El eje horizontal indica el
-            vencimiento y el eje vertical muestra la TIR.
-          </p>
+        <h3>Curva TIR - MD</h3>
+<p class="descripcion">
+  Cada punto representa un bono. El eje horizontal muestra la
+  duración modificada (MD) y el eje vertical muestra la TIR.
+  La línea representa una tendencia por regresión basada en
+  nuestros nueve bonos.
+</p>
 
           <div class="grafico-contenedor">
             <canvas id="grafico-curva"></canvas>
@@ -733,97 +735,232 @@
     }
 
     function construirCurva() {
-      if (graficoCurva) {
-        graficoCurva.destroy();
+  if (graficoCurva) {
+    graficoCurva.destroy();
+  }
+
+  const puntos = bonos
+    .map(bono => ({
+      x: Number(duracionDe(bono)),
+      y: Number(tirDe(bono)),
+      ticker: tickerDe(bono)
+    }))
+    .filter(punto => {
+      return (
+        Number.isFinite(punto.x) &&
+        Number.isFinite(punto.y)
+      );
+    })
+    .sort((a, b) => a.x - b.x);
+
+  function calcularRegresionPolinomica(datos) {
+    const n = datos.length;
+
+    if (n < 3) {
+      return [];
+    }
+
+    let sumaX = 0;
+    let sumaX2 = 0;
+    let sumaX3 = 0;
+    let sumaX4 = 0;
+    let sumaY = 0;
+    let sumaXY = 0;
+    let sumaX2Y = 0;
+
+    datos.forEach(punto => {
+      const x = punto.x;
+      const y = punto.y;
+      const x2 = x * x;
+
+      sumaX += x;
+      sumaX2 += x2;
+      sumaX3 += x2 * x;
+      sumaX4 += x2 * x2;
+      sumaY += y;
+      sumaXY += x * y;
+      sumaX2Y += x2 * y;
+    });
+
+    const matriz = [
+      [n, sumaX, sumaX2, sumaY],
+      [sumaX, sumaX2, sumaX3, sumaXY],
+      [sumaX2, sumaX3, sumaX4, sumaX2Y]
+    ];
+
+    for (let columna = 0; columna < 3; columna++) {
+      let filaMayor = columna;
+
+      for (let fila = columna + 1; fila < 3; fila++) {
+        if (
+          Math.abs(matriz[fila][columna]) >
+          Math.abs(matriz[filaMayor][columna])
+        ) {
+          filaMayor = fila;
+        }
       }
 
-      const puntos = bonos
-        .map(bono => ({
-          x: vencimientoDe(bono),
-          y: Number(tirDe(bono)),
-          ticker: tickerDe(bono)
-        }))
-        .filter(punto => {
-          return (
-            punto.x &&
-            Number.isFinite(punto.y)
-          );
-        });
+      [matriz[columna], matriz[filaMayor]] =
+        [matriz[filaMayor], matriz[columna]];
 
-      graficoCurva = new Chart(
-        document.getElementById("grafico-curva"),
-        {
-          type: "scatter",
-          data: {
-            datasets: [
-              {
-                label: "Bonos argentinos",
-                data: puntos,
-                pointRadius: 7,
-                pointHoverRadius: 10,
-                backgroundColor: "#2563eb",
-                borderColor: "#173b74",
-                borderWidth: 2
-              }
-            ]
+      const pivote = matriz[columna][columna];
+
+      if (Math.abs(pivote) < 0.0000001) {
+        return [];
+      }
+
+      for (let j = columna; j < 4; j++) {
+        matriz[columna][j] /= pivote;
+      }
+
+      for (let fila = 0; fila < 3; fila++) {
+        if (fila === columna) {
+          continue;
+        }
+
+        const factor = matriz[fila][columna];
+
+        for (let j = columna; j < 4; j++) {
+          matriz[fila][j] -=
+            factor * matriz[columna][j];
+        }
+      }
+    }
+
+    const a = matriz[0][3];
+    const b = matriz[1][3];
+    const c = matriz[2][3];
+
+    const minimoX = Math.min(...datos.map(punto => punto.x));
+    const maximoX = Math.max(...datos.map(punto => punto.x));
+    const cantidadPuntos = 80;
+    const paso = (maximoX - minimoX) / cantidadPuntos;
+
+    const tendencia = [];
+
+    for (let i = 0; i <= cantidadPuntos; i++) {
+      const x = minimoX + paso * i;
+      const y = a + b * x + c * x * x;
+
+      if (Number.isFinite(y)) {
+        tendencia.push({ x, y });
+      }
+    }
+
+    return tendencia;
+  }
+
+  const tendencia =
+    calcularRegresionPolinomica(puntos);
+
+  graficoCurva = new Chart(
+    document.getElementById("grafico-curva"),
+    {
+      type: "scatter",
+      data: {
+        datasets: [
+          {
+            label: "Bonos argentinos",
+            data: puntos,
+            pointRadius: 7,
+            pointHoverRadius: 10,
+            backgroundColor: "#2563eb",
+            borderColor: "#173b74",
+            borderWidth: 2,
+            showLine: false,
+            order: 1
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            onClick(evento, elementos) {
-              if (!elementos.length) {
-                return;
-              }
+          {
+            type: "line",
+            label: "Tendencia por regresión",
+            data: tendencia,
+            parsing: false,
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            borderColor: "#dc3545",
+            backgroundColor: "transparent",
+            borderWidth: 2.5,
+            tension: 0.25,
+            fill: false,
+            order: 2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
 
-              const indice = elementos[0].index;
-              const punto = puntos[indice];
+        onClick(evento, elementos) {
+          if (!elementos.length) {
+            return;
+          }
 
-              const bono = bonos.find(
-                item => tickerDe(item) === punto.ticker
-              );
+          const elemento = elementos[0];
 
-              if (bono) {
-                seleccionarBono(bono);
-              }
+          if (elemento.datasetIndex !== 0) {
+            return;
+          }
+
+          const punto = puntos[elemento.index];
+
+          const bono = bonos.find(
+            item => tickerDe(item) === punto.ticker
+          );
+
+          if (bono) {
+            seleccionarBono(bono);
+          }
+        },
+
+        plugins: {
+          tooltip: {
+            filter(contexto) {
+              return contexto.datasetIndex === 0;
             },
-            plugins: {
-              tooltip: {
-                callbacks: {
-                  label(contexto) {
-                    const punto = contexto.raw;
 
-                    return (
-                      punto.ticker +
-                      ": TIR " +
-                      numero(punto.y, 3) +
-                      " %"
-                    );
-                  }
-                }
-              }
-            },
-            scales: {
-              x: {
-                type: "time",
-                time: {
-                  unit: "year"
-                },
-                title: {
-                  display: true,
-                  text: "Fecha de vencimiento"
-                }
-              },
-              y: {
-                title: {
-                  display: true,
-                  text: "TIR (%)"
-                }
+            callbacks: {
+              label(contexto) {
+                const punto = contexto.raw;
+
+                return (
+                  punto.ticker +
+                  ": MD " +
+                  numero(punto.x, 2) +
+                  " · TIR " +
+                  numero(punto.y, 3) +
+                  " %"
+                );
               }
             }
           }
+        },
+
+        scales: {
+          x: {
+            type: "linear",
+            beginAtZero: true,
+
+            ticks: {
+              stepSize: 0.5
+            },
+
+            title: {
+              display: true,
+              text: "MD · Duración modificada (años)"
+            }
+          },
+
+          y: {
+            title: {
+              display: true,
+              text: "TIR (%)"
+            }
+          }
         }
-      );
+      }
     }
+  );
+}
 
     async function seleccionarBono(bono) {
       bonoSeleccionado = bono;
