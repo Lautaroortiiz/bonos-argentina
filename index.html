@@ -411,12 +411,13 @@
             <table>
               <thead>
                 <tr>
-                  <th>Bono</th>
-                  <th>Precio</th>
-                  <th>TIR</th>
-                  <th>TNA</th>
-                  <th>MD</th>
-                  <th>Vencimiento</th>
+                  <th>Ticker</th>
+<th>Precio</th>
+<th>Dif.</th>
+<th>TIR</th>
+<th>TNA</th>
+<th>MD</th>
+<th>Vencimiento</th>
                 </tr>
               </thead>
 
@@ -587,7 +588,14 @@
         ["Precio", "precio", "Ultimo", "ultimo"]
       );
     }
-
+    
+function variacionDe(bono) {
+  return obtener(
+    bono,
+    ["Variacion", "variacion"]
+  );
+}
+    
     function tirDe(bono) {
       return obtener(
         bono,
@@ -708,31 +716,42 @@
       seleccionarBono(bonos[0]);
     }
 
-    function construirTabla() {
-      tablaBonos.innerHTML = "";
+   function construirTabla() {
+  tablaBonos.innerHTML = "";
 
-      bonos.forEach(bono => {
-        const fila = document.createElement("tr");
-        const ticker = tickerDe(bono);
+  bonos.forEach(bono => {
+    const fila = document.createElement("tr");
+    const ticker = tickerDe(bono);
+    const variacion = Number(variacionDe(bono));
 
-        fila.dataset.ticker = ticker;
+    const claseVariacion =
+      variacion > 0
+        ? "positivo"
+        : variacion < 0
+          ? "negativo"
+          : "";
 
-        fila.innerHTML = `
-          <td class="ticker">${ticker}</td>
-          <td> ${numero(precioDe(bono), 2)}</td>
-          <td>${numero(tirDe(bono), 2)} %</td>
-          <td>${numero(tnaDe(bono), 2)} %</td>
-          <td>${numero(duracionDe(bono), 2)} </td>
-          <td>${fechaArgentina(vencimientoDe(bono))}</td>
-        `;
+    fila.dataset.ticker = ticker;
 
-        fila.addEventListener("click", () => {
-          seleccionarBono(bono);
-        });
+    fila.innerHTML = `
+      <td class="ticker">${ticker}</td>
+      <td>${numero(precioDe(bono), 2)}</td>
+      <td class="${claseVariacion}">
+        ${variacion > 0 ? "+" : ""}${numero(variacion, 2)} %
+      </td>
+      <td>${numero(tirDe(bono), 2)} %</td>
+      <td>${numero(tnaDe(bono), 2)} %</td>
+      <td>${numero(duracionDe(bono), 2)}</td>
+      <td>${fechaArgentina(vencimientoDe(bono))}</td>
+    `;
 
-        tablaBonos.appendChild(fila);
-      });
-    }
+    fila.addEventListener("click", () => {
+      seleccionarBono(bono);
+    });
+
+    tablaBonos.appendChild(fila);
+  });
+}
 
     function construirCurva() {
   if (graficoCurva) {
