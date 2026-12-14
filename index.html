@@ -719,10 +719,10 @@
 
         fila.innerHTML = `
           <td class="ticker">${ticker}</td>
-          <td>USD ${numero(precioDe(bono), 3)}</td>
-          <td>${numero(tirDe(bono), 3)} %</td>
-          <td>${numero(tnaDe(bono), 3)} %</td>
-          <td>${numero(duracionDe(bono), 3)} años</td>
+          <td>USD ${numero(precioDe(bono), 2)}</td>
+          <td>${numero(tirDe(bono), 2)} %</td>
+          <td>${numero(tnaDe(bono), 2)} %</td>
+          <td>${numero(duracionDe(bono), 2)} años</td>
           <td>${fechaArgentina(vencimientoDe(bono))}</td>
         `;
 
@@ -884,7 +884,7 @@
                   ": MD " +
                   numero(punto.x, 2) +
                   " · TIR " +
-                  numero(punto.y, 3) +
+                  numero(punto.y, 2) +
                   " %"
                 );
               }
@@ -945,16 +945,16 @@
         nombreDe(bono);
 
       document.getElementById("detalle-precio").textContent =
-        "USD " + numero(precio, 3);
+        "USD " + numero(precio, 2);
 
       document.getElementById("detalle-tir").textContent =
-        numero(tir, 3) + " %";
+        numero(tir, 2) + " %";
 
       document.getElementById("detalle-tna").textContent =
-        numero(tna, 3) + " %";
+        numero(tna, 2) + " %";
 
       document.getElementById("detalle-duracion").textContent =
-        numero(duracion, 3) + " años";
+        numero(duracion, 2) + " años";
 
       document.getElementById("detalle-vencimiento").textContent =
         fechaArgentina(vencimiento);
@@ -963,16 +963,16 @@
         ticker;
 
       document.getElementById("tecnico-precio").textContent =
-        "USD " + numero(precio, 3);
+        "USD " + numero(precio, 2);
 
       document.getElementById("tecnico-tir").textContent =
-        numero(tir, 3) + " %";
+        numero(tir, 2) + " %";
 
       document.getElementById("tecnico-tna").textContent =
-        numero(tna, 3) + " %";
+        numero(tna, 2) + " %";
 
       document.getElementById("tecnico-duracion").textContent =
-        numero(duracion, 3) + " años";
+        numero(duracion, 2) + " años";
 
       document.getElementById("tecnico-vencimiento").textContent =
         fechaArgentina(vencimiento);
