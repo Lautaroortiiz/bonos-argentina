@@ -415,7 +415,7 @@
                   <th>Precio</th>
                   <th>TIR</th>
                   <th>TNA</th>
-                  <th>Duración</th>
+                  <th>MD</th>
                   <th>Vencimiento</th>
                 </tr>
               </thead>
@@ -466,7 +466,7 @@
             </article>
 
             <article class="panel tarjeta-resumen">
-              <span class="etiqueta">Duración modificada</span>
+              <span class="etiqueta">MD</span>
               <strong id="detalle-duracion" class="valor-grande">—</strong>
             </article>
 
@@ -501,7 +501,7 @@
               </div>
 
               <div class="fila">
-                <span>Duración modificada</span>
+                <span>MD</span>
                 <strong id="tecnico-duracion">—</strong>
               </div>
 
@@ -719,10 +719,10 @@
 
         fila.innerHTML = `
           <td class="ticker">${ticker}</td>
-          <td>USD ${numero(precioDe(bono), 2)}</td>
+          <td> ${numero(precioDe(bono), 2)}</td>
           <td>${numero(tirDe(bono), 2)} %</td>
           <td>${numero(tnaDe(bono), 2)} %</td>
-          <td>${numero(duracionDe(bono), 2)} años</td>
+          <td>${numero(duracionDe(bono), 2)} </td>
           <td>${fechaArgentina(vencimientoDe(bono))}</td>
         `;
 
@@ -945,7 +945,7 @@
         nombreDe(bono);
 
       document.getElementById("detalle-precio").textContent =
-        "USD " + numero(precio, 2);
+        numero(precio, 2);
 
       document.getElementById("detalle-tir").textContent =
         numero(tir, 2) + " %";
@@ -954,7 +954,7 @@
         numero(tna, 2) + " %";
 
       document.getElementById("detalle-duracion").textContent =
-        numero(duracion, 2) + " años";
+        numero(duracion, 2);
 
       document.getElementById("detalle-vencimiento").textContent =
         fechaArgentina(vencimiento);
