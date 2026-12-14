@@ -745,102 +745,57 @@
       y: Number(tirDe(bono)),
       ticker: tickerDe(bono)
     }))
-    .filter(punto => {
-      return (
-        Number.isFinite(punto.x) &&
-        Number.isFinite(punto.y)
-      );
-    })
+    .filter(punto =>
+      Number.isFinite(punto.x) &&
+      punto.x > 0 &&
+      Number.isFinite(punto.y)
+    )
     .sort((a, b) => a.x - b.x);
 
-  function calcularRegresionPolinomica(datos) {
+  function calcularRegresionLogaritmica(datos) {
     const n = datos.length;
 
-    if (n < 3) {
+    if (n < 2) {
       return [];
     }
 
-    let sumaX = 0;
-    let sumaX2 = 0;
-    let sumaX3 = 0;
-    let sumaX4 = 0;
+    let sumaLogX = 0;
     let sumaY = 0;
-    let sumaXY = 0;
-    let sumaX2Y = 0;
+    let sumaLogXY = 0;
+    let sumaLogX2 = 0;
 
     datos.forEach(punto => {
-      const x = punto.x;
-      const y = punto.y;
-      const x2 = x * x;
+      const logX = Math.log(punto.x);
 
-      sumaX += x;
-      sumaX2 += x2;
-      sumaX3 += x2 * x;
-      sumaX4 += x2 * x2;
-      sumaY += y;
-      sumaXY += x * y;
-      sumaX2Y += x2 * y;
+      sumaLogX += logX;
+      sumaY += punto.y;
+      sumaLogXY += logX * punto.y;
+      sumaLogX2 += logX * logX;
     });
 
-    const matriz = [
-      [n, sumaX, sumaX2, sumaY],
-      [sumaX, sumaX2, sumaX3, sumaXY],
-      [sumaX2, sumaX3, sumaX4, sumaX2Y]
-    ];
+    const denominador =
+      n * sumaLogX2 - sumaLogX * sumaLogX;
 
-    for (let columna = 0; columna < 3; columna++) {
-      let filaMayor = columna;
-
-      for (let fila = columna + 1; fila < 3; fila++) {
-        if (
-          Math.abs(matriz[fila][columna]) >
-          Math.abs(matriz[filaMayor][columna])
-        ) {
-          filaMayor = fila;
-        }
-      }
-
-      [matriz[columna], matriz[filaMayor]] =
-        [matriz[filaMayor], matriz[columna]];
-
-      const pivote = matriz[columna][columna];
-
-      if (Math.abs(pivote) < 0.0000001) {
-        return [];
-      }
-
-      for (let j = columna; j < 4; j++) {
-        matriz[columna][j] /= pivote;
-      }
-
-      for (let fila = 0; fila < 3; fila++) {
-        if (fila === columna) {
-          continue;
-        }
-
-        const factor = matriz[fila][columna];
-
-        for (let j = columna; j < 4; j++) {
-          matriz[fila][j] -=
-            factor * matriz[columna][j];
-        }
-      }
+    if (Math.abs(denominador) < 0.0000001) {
+      return [];
     }
 
-    const a = matriz[0][3];
-    const b = matriz[1][3];
-    const c = matriz[2][3];
+    const b =
+      (n * sumaLogXY - sumaLogX * sumaY) /
+      denominador;
+
+    const a =
+      (sumaY - b * sumaLogX) / n;
 
     const minimoX = Math.min(...datos.map(punto => punto.x));
     const maximoX = Math.max(...datos.map(punto => punto.x));
-    const cantidadPuntos = 80;
-    const paso = (maximoX - minimoX) / cantidadPuntos;
-
     const tendencia = [];
 
-    for (let i = 0; i <= cantidadPuntos; i++) {
-      const x = minimoX + paso * i;
-      const y = a + b * x + c * x * x;
+    for (let i = 0; i <= 80; i++) {
+      const x =
+        minimoX + ((maximoX - minimoX) * i) / 80;
+
+      const y = a + b * Math.log(x);
 
       if (Number.isFinite(y)) {
         tendencia.push({ x, y });
@@ -851,53 +806,43 @@
   }
 
   const tendencia =
-   calcularRegresionLogaritmica(puntos);
+    calcularRegresionLogaritmica(puntos);
 
   graficoCurva = new Chart(
     document.getElementById("grafico-curva"),
     {
       type: "scatter",
+
       data: {
         datasets: [
           {
-  label: "Bonos argentinos",
-  data: puntos,
-  pointRadius: 7,
-  pointHoverRadius: 10,
-  backgroundColor: "#699AC2",
-  borderColor: "#699AC2",
-  borderWidth: 2,
-  showLine: false,
-  order: 1
-},
-{
-  type: "line",
-  label: "Tendencia logarítmica",
-  data: tendencia,
-  parsing: false,
-  pointRadius: 0,
-  borderColor: "#B3D2E6",
-  borderWidth: 4,
-  tension: 0.25,
-  fill: false,
-  order: 2
-},
+            label: "Bonos argentinos",
+            data: puntos,
+            pointRadius: 7,
+            pointHoverRadius: 10,
+            backgroundColor: "#699AC2",
+            borderColor: "#699AC2",
+            borderWidth: 2,
+            showLine: false,
+            order: 1
+          },
           {
             type: "line",
-            label: "Tendencia por regresión",
+            label: "Tendencia logarítmica",
             data: tendencia,
             parsing: false,
             pointRadius: 0,
             pointHoverRadius: 0,
-            borderColor: "#dc3545",
+            borderColor: "#B3D2E6",
             backgroundColor: "transparent",
-            borderWidth: 2.5,
+            borderWidth: 4,
             tension: 0.25,
             fill: false,
             order: 2
           }
         ]
       },
+
       options: {
         responsive: true,
         maintainAspectRatio: false,
