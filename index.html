@@ -444,15 +444,14 @@
       </div>
 
       <div id="dashboard" style="display: none;">
-        <section class="panel seccion">
-          <h3>Tabla general</h3>
-          <p class="descripcion">
-            Selecciona un bono para consultar su información individual.
-          </p>
-
-          <div class="tabla-contenedor">
-            <table>
-              <thead>
+        <h3 class="titulo-familia">BONOS EN DÓLARES: HARD DOLLAR</h3>
+        <div class="paneles-hard-dollar">
+          <div class="tablas-hard-dollar">
+            <section class="panel seccion">
+              <h3>Bonos en USD - Ley Argentina</h3>
+              <p class="descripcion">Cotizaciones de bonos bajo ley argentina.</p>
+              <div class="tabla-contenedor"><table>
+<thead>
                 <tr>
                   <th>Ticker</th>
                   <th>Precio</th>
@@ -466,32 +465,49 @@
                   <th><span class="con-leyenda" data-leyenda="Valor técnico">VT</span></th>
                   <th><span class="con-leyenda" data-leyenda="Días calendario hasta el próximo cupón">dQ</span></th>
                   <th><span class="con-leyenda" data-leyenda="Días calendario hasta el final del bono">dF</span></th>
-                  <th><span class="con-leyenda" data-leyenda="Próximo cupón según moneda de emisión">C/$</span></th>}
+                  <th><span class="con-leyenda" data-leyenda="Próximo cupón según moneda de emisión">C/$</span></th>
                   <th><span class="con-leyenda" data-leyenda="Próximo cupón sobre precio actual">CY (%)</span></th>
                   <th>Vencimiento</th>
 
                 </tr>
-              </thead>
+              </thead><tbody id="tabla-argentina"></tbody></table></div>
+            </section>
+            <section class="panel seccion">
+              <h3>Bonos en USD - Ley New York</h3>
+              <p class="descripcion">Cotizaciones de bonos Globales GD.</p>
+              <div class="tabla-contenedor"><table>
+<thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Precio</th>
+                  <th>Dif.</th>
+                  <th>TIR</th>
+                  <th>TEM</th>
+                  <th>TNA</th>
+                  <th>MD</th>
+                  <th>Vol(M)</th>
+                  <th>Paridad</th>
+                  <th><span class="con-leyenda" data-leyenda="Valor técnico">VT</span></th>
+                  <th><span class="con-leyenda" data-leyenda="Días calendario hasta el próximo cupón">dQ</span></th>
+                  <th><span class="con-leyenda" data-leyenda="Días calendario hasta el final del bono">dF</span></th>
+                  <th><span class="con-leyenda" data-leyenda="Próximo cupón según moneda de emisión">C/$</span></th>
+                  <th><span class="con-leyenda" data-leyenda="Próximo cupón sobre precio actual">CY (%)</span></th>
+                  <th>Vencimiento</th>
 
-              <tbody id="tabla-bonos"></tbody>
-            </table>
+                </tr>
+              </thead><tbody id="tabla-gd"></tbody></table></div>
+            </section>
           </div>
-        </section>
-
-        <section class="panel seccion">
-        <h3>Curva TIR - MD</h3>
-<p class="descripcion">
-  Cada punto representa un bono. El eje horizontal muestra la
-  duración modificada (MD) y el eje vertical muestra la TIR.
-  La línea representa una tendencia por regresión basada en
-  nuestros nueve bonos.
-</p>
-
-          <div class="grafico-contenedor">
-            <canvas id="grafico-curva"></canvas>
-          </div>
-        </section>
-
+          <section class="panel seccion panel-curva">
+            <h3>Curva TIR - MD</h3>
+            <p class="descripcion">Curvas logarítmicas: Ley Argentina (verde) y Ley New York (azul).</p>
+            <div class="grafico-contenedor"><canvas id="grafico-curva"></canvas></div>
+          </section>
+        </div>
+        <h3 class="titulo-familia">LETRAS Y TASA FIJA</h3>
+        <section class="panel seccion"><h3>Bonos capitalizables</h3><p class="descripcion">T15E7, T30A7 y otros. Próximamente.</p></section>
+        <h3 class="titulo-familia">BONOS TASA TAMAR</h3>
+        <section class="panel seccion"><p class="descripcion">Próximamente.</p></section>
         <section id="detalle-bono">
           <div class="detalle-cabecera">
             <div>
@@ -604,7 +620,8 @@
     const dashboard = document.getElementById("dashboard");
     const estado = document.getElementById("estado");
     const mensaje = document.getElementById("mensaje");
-    const tablaBonos = document.getElementById("tabla-bonos");
+    const tablaArgentina = document.getElementById("tabla-argentina");
+    const tablaGD = document.getElementById("tabla-gd");
 
     let bonos = [];
     let bonoSeleccionado = null;
@@ -867,18 +884,11 @@ function paridadDe(bono) {
     graficoCurva.destroy();
   }
 
-  const puntos = bonos
-    .map(bono => ({
-      x: Number(duracionDe(bono)),
-      y: Number(tirDe(bono)),
-      ticker: tickerDe(bono)
-    }))
-    .filter(punto =>
-      Number.isFinite(punto.x) &&
-      punto.x > 0 &&
-      Number.isFinite(punto.y)
-    )
-    .sort((a, b) => a.x - b.x);
+  const puntosValidos = bonos.map(bono => ({
+    x: Number(duracionDe(bono)), y: Number(tirDe(bono)), ticker: tickerDe(bono)
+  })).filter(p => Number.isFinite(p.x) && p.x > 0 && Number.isFinite(p.y));
+  const puntosArgentina = puntosValidos.filter(p => !p.ticker.startsWith("GD")).sort((a,b) => a.x-b.x);
+  const puntosGD = puntosValidos.filter(p => p.ticker.startsWith("GD")).sort((a,b) => a.x-b.x);
 
   function calcularRegresionLogaritmica(datos) {
     const n = datos.length;
@@ -933,8 +943,9 @@ function paridadDe(bono) {
     return tendencia;
   }
 
-  const tendencia =
-    calcularRegresionLogaritmica(puntos);
+  const tendenciaArgentina = calcularRegresionLogaritmica(puntosArgentina);
+  const tendenciaGD = calcularRegresionLogaritmica(puntosGD);
+  const conjuntosPuntos = [puntosArgentina, puntosGD];
 
   graficoCurva = new Chart(
     document.getElementById("grafico-curva"),
@@ -943,31 +954,14 @@ function paridadDe(bono) {
 
       data: {
         datasets: [
-          {
-            label: "Bonos argentinos",
-            data: puntos,
-            pointRadius: 7,
-            pointHoverRadius: 10,
-            backgroundColor: "#699AC2",
-            borderColor: "#699AC2",
-            borderWidth: 2,
-            showLine: false,
-            order: 1
-          },
-          {
-            type: "line",
-            label: "Tendencia logarítmica",
-            data: tendencia,
-            parsing: false,
-            pointRadius: 0,
-            pointHoverRadius: 0,
-            borderColor: "#B3D2E6",
-            backgroundColor: "transparent",
-            borderWidth: 4,
-            tension: 0.25,
-            fill: false,
-            order: 2
-          }
+          {label: "Ley Argentina", data: puntosArgentina, pointRadius: 6, pointHoverRadius: 9,
+           backgroundColor: "#198754", borderColor: "#198754", showLine: false},
+          {label: "Ley New York (GD)", data: puntosGD, pointRadius: 6, pointHoverRadius: 9,
+           backgroundColor: "#2563eb", borderColor: "#2563eb", showLine: false},
+          {type: "line", label: "Tendencia Ley Argentina", data: tendenciaArgentina, parsing: false,
+           pointRadius: 0, borderColor: "#198754", backgroundColor: "transparent", borderWidth: 3, fill: false},
+          {type: "line", label: "Tendencia Ley New York", data: tendenciaGD, parsing: false,
+           pointRadius: 0, borderColor: "#2563eb", backgroundColor: "transparent", borderWidth: 3, fill: false}
         ]
       },
 
@@ -982,11 +976,11 @@ function paridadDe(bono) {
 
           const elemento = elementos[0];
 
-          if (elemento.datasetIndex !== 0) {
+          if (elemento.datasetIndex > 1) {
             return;
           }
 
-          const punto = puntos[elemento.index];
+          const punto = conjuntosPuntos[elemento.datasetIndex][elemento.index];
 
           const bono = bonos.find(
             item => tickerDe(item) === punto.ticker
@@ -1000,7 +994,7 @@ function paridadDe(bono) {
         plugins: {
           tooltip: {
             filter(contexto) {
-              return contexto.datasetIndex === 0;
+              return contexto.datasetIndex < 2;
             },
 
             callbacks: {
@@ -1058,7 +1052,7 @@ function paridadDe(bono) {
       const vencimiento = vencimientoDe(bono);
 
       document
-        .querySelectorAll("#tabla-bonos tr")
+        .querySelectorAll("#tabla-argentina tr, #tabla-gd tr")
         .forEach(fila => {
           fila.classList.toggle(
             "seleccionado",
