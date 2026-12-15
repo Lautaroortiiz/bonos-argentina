@@ -15,14 +15,15 @@
   position: relative;
  cursor: default;
 }
-
-.con-leyenda::after {
+    
+    .con-leyenda::after {
   content: attr(data-leyenda);
   position: absolute;
   left: 50%;
   bottom: calc(100% + 8px);
   transform: translateX(-50%);
-  z-index: 1000;
+  z-index: 9999;
+      display: block;
 
   width: max-content;
   max-width: 230px;
