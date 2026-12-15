@@ -384,6 +384,28 @@
         height: 320px;
       }
     }
+
+.paneles-hard-dollar {
+  display: grid;
+  grid-template-columns: minmax(0, 60%) minmax(0, 40%);
+  gap: 16px;
+  align-items: start;
+}
+
+.tablas-hard-dollar {
+  min-width: 0;
+}
+
+.paneles-hard-dollar .tabla-contenedor {
+  overflow-x: auto;
+}
+
+@media (max-width: 950px) {
+  .paneles-hard-dollar {
+    grid-template-columns: 1fr;
+  }
+}
+    
   </style>
 </head>
 
@@ -898,27 +920,30 @@ function paridadDe(bono) {
       return [];
     }
 
-    let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    let sumaLogX = 0;
+let sumaY = 0;
+let sumaLogXY = 0;
+let sumaLogX2 = 0;
 
 datos.forEach(punto => {
-  const w = Math.max(0, Number(punto.volumen) || 0);
-  const x = Math.log(punto.x);
-
-  sw += w;
-  sx += w * x;
-  sy += w * punto.y;
-  sxx += w * x * x;
-  sxy += w * x * punto.y;
+  const logX = Math.log(punto.x);
+  sumaLogX += logX;
+  sumaY += punto.y;
+  sumaLogXY += logX * punto.y;
+  sumaLogX2 += logX * logX;
 });
 
-const denominador = sw * sxx - sx * sx;
+const denominador =
+  n * sumaLogX2 - sumaLogX * sumaLogX;
 
-if (sw <= 0 || Math.abs(denominador) < 0.0000001) {
+if (Math.abs(denominador) < 0.0000001) {
   return [];
 }
 
-const b = (sw * sxy - sx * sy) / denominador;
-const a = (sy - b * sx) / sw;
+const b =
+  (n * sumaLogXY - sumaLogX * sumaY) / denominador;
+
+const a = (sumaY - b * sumaLogX) / n;
 
     const minimoX = Math.min(...datos.map(punto => punto.x));
     const maximoX = Math.max(...datos.map(punto => punto.x));
