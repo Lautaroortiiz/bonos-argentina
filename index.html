@@ -419,6 +419,10 @@
                   <th>TNA</th>
                   <th>MD</th>
                   <th>Vol(M)</th>
+                  <th>C/$</th>
+                  <th>dQ</th>
+                  <th>dF</th>
+                  <th>CY (%)</th>
                   <th>Vencimiento</th>
 
                 </tr>
@@ -606,6 +610,25 @@ function variacionDe(bono) {
   );
 }
     
+function proximoPagoDe(bono) {
+  return obtener(
+    bono,
+    ["proximo_pago", "Proximo_pago"]
+  );
+}
+
+function dqDe(bono) {
+  return obtener(bono, ["dq", "dQ", "DQ"]);
+}
+
+function dfDe(bono) {
+  return obtener(bono, ["df", "dF", "DF"]);
+}
+
+function cyDe(bono) {
+  return obtener(bono, ["cy", "CY"]);
+}
+    
     function tirDe(bono) {
       return obtener(
         bono,
@@ -702,7 +725,7 @@ function variacionDe(bono) {
       estado.textContent = "Cargando tabla general de bonos...";
 
       const respuesta = await cliente
-        .from("BONOS_RESUMEN")
+        .from("BONOS_RESUMEN_AMPLIADO")
         .select("*");
 
       if (respuesta.error) {
@@ -764,6 +787,10 @@ function variacionDe(bono) {
       <td>${numero(tnaDe(bono), 2)} %</td>
       <td>${numero(duracionDe(bono), 2)}</td>
       <td>${numero(Number(volumenDe(bono)) / 1000000, 2)}</td>
+      <td>${numero(proximoPagoDe(bono), 2)}</td>
+      <td>${numero(dqDe(bono), 0)}</td>
+      <td>${numero(dfDe(bono), 0)}</td>
+      <td>${numero(cyDe(bono), 2)} %</td>
       <td>${fechaArgentina(vencimientoDe(bono))}</td>
     `;
 
