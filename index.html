@@ -835,7 +835,8 @@ function paridadDe(bono) {
     }
 
    function construirTabla() {
-  tablaBonos.innerHTML = "";
+  tablaArgentina.innerHTML = "";
+     tablaGD.innerHTML = "";
 
   bonos.forEach(bono => {
     const fila = document.createElement("tr");
@@ -875,7 +876,7 @@ function paridadDe(bono) {
       seleccionarBono(bono);
     });
 
-    tablaBonos.appendChild(fila);
+    (ticker.startsWith("GD") ? tablaGD : tablaArgentina).appendChild(fila);
   });
 }
 
