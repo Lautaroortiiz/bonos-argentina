@@ -20,7 +20,7 @@
   content: attr(data-leyenda);
   position: absolute;
   left: 50%;
-  top: calc(100% + 8px);
+  bottom: calc(100% + 8px);
   transform: translateX(-50%);
   z-index: 1000;
 
@@ -228,6 +228,7 @@
       color: var(--muted);
       font-size: 12px;
       text-transform: uppercase;
+      text-align: center;
       background: #f8fafc;
     }
 
@@ -464,7 +465,7 @@
                   <th class="con-leyenda" data-leyenda="Valor técnico">VT</th>
                   <th class="con-leyenda" data-leyenda="Días calendario hasta el próximo cupón">dQ</th>
                   <th class="con-leyenda" data-leyenda="Días calendario hasta el final del bono">dF</th>
-                  <th>C/$</th>
+                  <th class="con-leyenda" data-leyenda="Próximo cupón según moneda de emisión">C/$</th>
                   <th class="con-leyenda" data-leyenda="Próximo cupón sobre precio actual">CY (%)</th>
                   <th>Vencimiento</th>
 
