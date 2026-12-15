@@ -912,55 +912,80 @@ function paridadDe(bono) {
   const puntosArgentina = puntosValidos.filter(p => !p.ticker.startsWith("GD")).sort((a,b) => a.x-b.x);
   const puntosGD = puntosValidos.filter(p => p.ticker.startsWith("GD")).sort((a,b) => a.x-b.x);
 
-  function calcularRegresionLogaritmica(datos) {
-    const n = datos.length;
+ function calcularRegresionLogaritmica(datos) {
+  if (datos.length < 3) return [];
 
-    if (n < 2) {
-      return [];
-    }
+  const n = datos.length;
+  let sx = 0, sx2 = 0, sx3 = 0, sx4 = 0;
+  let sy = 0, sxy = 0, sx2y = 0;
 
-    let sumaLogX = 0;
-let sumaY = 0;
-let sumaLogXY = 0;
-let sumaLogX2 = 0;
+  datos.forEach(p => {
+    const x = p.x;
+    const y = p.y;
 
-datos.forEach(punto => {
-  const logX = Math.log(punto.x);
-  sumaLogX += logX;
-  sumaY += punto.y;
-  sumaLogXY += logX * punto.y;
-  sumaLogX2 += logX * logX;
-});
+    sx += x;
+    sx2 += x ** 2;
+    sx3 += x ** 3;
+    sx4 += x ** 4;
+    sy += y;
+    sxy += x * y;
+    sx2y += x ** 2 * y;
+  });
 
-const denominador =
-  n * sumaLogX2 - sumaLogX * sumaLogX;
+  const matriz = [
+    [n, sx, sx2, sy],
+    [sx, sx2, sx3, sxy],
+    [sx2, sx3, sx4, sx2y]
+  ];
 
-if (Math.abs(denominador) < 0.0000001) {
-  return [];
-}
+  for (let i = 0; i < 3; i++) {
+    let pivote = i;
 
-const b =
-  (n * sumaLogXY - sumaLogX * sumaY) / denominador;
-
-const a = (sumaY - b * sumaLogX) / n;
-
-    const minimoX = Math.min(...datos.map(punto => punto.x));
-    const maximoX = Math.max(...datos.map(punto => punto.x));
-    const tendencia = [];
-
-    for (let i = 0; i <= 80; i++) {
-      const x =
-        minimoX + ((maximoX - minimoX) * i) / 80;
-
-      const y = a + b * Math.log(x);
-
-      if (Number.isFinite(y)) {
-        tendencia.push({ x, y });
+    for (let j = i + 1; j < 3; j++) {
+      if (Math.abs(matriz[j][i]) > Math.abs(matriz[pivote][i])) {
+        pivote = j;
       }
     }
 
-    return tendencia;
+    [matriz[i], matriz[pivote]] =
+      [matriz[pivote], matriz[i]];
+
+    const divisor = matriz[i][i];
+    if (Math.abs(divisor) < 1e-10) return [];
+
+    for (let k = i; k < 4; k++) {
+      matriz[i][k] /= divisor;
+    }
+
+    for (let j = 0; j < 3; j++) {
+      if (j === i) continue;
+
+      const factor = matriz[j][i];
+
+      for (let k = i; k < 4; k++) {
+        matriz[j][k] -= factor * matriz[i][k];
+      }
+    }
   }
+
+  const a = matriz[0][3];
+  const b = matriz[1][3];
+  const c = matriz[2][3];
+
+  const minimo = Math.min(...datos.map(p => p.x));
+  const maximo = Math.max(...datos.map(p => p.x));
+
+  const tendencia = [];
+
+  for (let i = 0; i <= 80; i++) {
+    const x = minimo + (maximo - minimo) * i / 80;
+    const y = a + b * x + c * x * x;
+
+    tendencia.push({ x, y });
+  }
+
+  return tendencia;
+}
 
   const tendenciaArgentina = calcularRegresionLogaritmica(puntosArgentina);
   const tendenciaGD = calcularRegresionLogaritmica(puntosGD);
