@@ -979,7 +979,7 @@ function paridadDe(bono) {
 
   for (let i = 0; i <= 80; i++) {
     const x = minimo + (maximo - minimo) * i / 80;
-    const y = a + b * x + c * x * x;
+    const y = a + b * x + c * x * x + 0.10 * c * (x - minimo) * (maximo - x);
 
     tendencia.push({ x, y });
   }
