@@ -415,6 +415,7 @@
                   <th>Precio</th>
                   <th>Dif.</th>
                   <th>TIR</th>
+                  <th>TEM</th>
                   <th>TNA</th>
                   <th>MD</th>
                   <th>Vol(M)</th>
@@ -612,6 +613,16 @@ function variacionDe(bono) {
       );
     }
 
+    function temDe(bono) {
+  const tir = Number(tirDe(bono));
+
+  if (!Number.isFinite(tir) || tir <= -100) {
+    return null;
+  }
+
+  return (Math.pow(1 + tir / 100, 1 / 12) - 1) * 100;
+}
+   
     function tnaDe(bono) {
       return obtener(
         bono,
@@ -749,6 +760,7 @@ function variacionDe(bono) {
         ${variacion > 0 ? "+" : ""}${numero(variacion, 2)} %
       </td>
       <td>${numero(tirDe(bono), 2)} %</td>
+      <td>${numero(temDe(bono), 2)} %</td>
       <td>${numero(tnaDe(bono), 2)} %</td>
       <td>${numero(duracionDe(bono), 2)}</td>
       <td>${numero(Number(volumenDe(bono)) / 1000000, 2)}</td>
