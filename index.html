@@ -13,14 +13,14 @@
   <style>
 .con-leyenda {
   position: relative;
-  cursor: help;
+ cursor: default;
 }
 
 .con-leyenda::after {
   content: attr(data-leyenda);
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 8px);
+  top: calc(100% + 8px);
   transform: translateX(-50%);
   z-index: 1000;
 
