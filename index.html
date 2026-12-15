@@ -412,12 +412,14 @@
               <thead>
                 <tr>
                   <th>Ticker</th>
-<th>Precio</th>
-<th>Dif.</th>
-<th>TIR</th>
-<th>TNA</th>
-<th>MD</th>
-<th>Vencimiento</th>
+                  <th>Precio</th>
+                  <th>Dif.</th>
+                  <th>TIR</th>
+                  <th>TNA</th>
+                  <th>MD</th>
+                  <th>Vol(M)</th>
+                  <th>Vencimiento</th>
+
                 </tr>
               </thead>
 
@@ -595,6 +597,13 @@ function variacionDe(bono) {
     ["Variacion", "variacion"]
   );
 }
+
+    function volumenDe(bono) {
+  return obtener(
+    bono,
+    ["Volumen", "volumen"]
+  );
+}
     
     function tirDe(bono) {
       return obtener(
@@ -742,6 +751,7 @@ function variacionDe(bono) {
       <td>${numero(tirDe(bono), 2)} %</td>
       <td>${numero(tnaDe(bono), 2)} %</td>
       <td>${numero(duracionDe(bono), 2)}</td>
+      <td>${numero(Number(volumenDe(bono)) / 1000000, 2)}</td>
       <td>${fechaArgentina(vencimientoDe(bono))}</td>
     `;
 
