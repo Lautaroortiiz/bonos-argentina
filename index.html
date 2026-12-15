@@ -11,6 +11,47 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3"></script>
 
   <style>
+.con-leyenda {
+  position: relative;
+  cursor: help;
+}
+
+.con-leyenda::after {
+  content: attr(data-leyenda);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  z-index: 1000;
+
+  width: max-content;
+  max-width: 230px;
+  padding: 8px 10px;
+
+  color: #ffffff;
+  background: #374151;
+  border-radius: 6px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-transform: none;
+  white-space: normal;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.con-leyenda:hover::after,
+.con-leyenda:focus::after {
+  opacity: 1;
+  visibility: visible;
+}
+    
     :root {
       --fondo: #f3f6fb;
       --panel: #ffffff;
@@ -420,11 +461,11 @@
                   <th>MD</th>
                   <th>Vol(M)</th>
                   <th>Paridad</th>
-                  <th>VT</th>
+                  <th class="con-leyenda" data-leyenda="Valor técnico">VT</th>
+                  <th class="con-leyenda" data-leyenda="Días calendario hasta el próximo cupón">dQ</th>
+                  <th class="con-leyenda" data-leyenda="Días calendario hasta el final del bono">dF</th>
                   <th>C/$</th>
-                  <th>dQ</th>
-                  <th>dF</th>
-                  <th>CY (%)</th>
+                  <th class="con-leyenda" data-leyenda="Próximo cupón sobre precio actual">CY (%)</th>
                   <th>Vencimiento</th>
 
                 </tr>
@@ -791,25 +832,25 @@ function paridadDe(bono) {
 
     fila.dataset.ticker = ticker;
 
-    fila.innerHTML = `
-      <td class="ticker">${ticker}</td>
-      <td>${numero(precioDe(bono), 2)}</td>
-      <td class="${claseVariacion}">
-        ${variacion > 0 ? "+" : ""}${numero(variacion, 2)} %
-      </td>
-      <td>${numero(tirDe(bono), 2)} %</td>
-      <td>${numero(temDe(bono), 2)} %</td>
-      <td>${numero(tnaDe(bono), 2)} %</td>
-      <td>${numero(duracionDe(bono), 2)}</td>
-      <td>${numero(Number(volumenDe(bono)) / 1000000, 2)}</td>
-      <td>${numero(paridadDe(bono), 2)} %</td>
-      <td>${numero(valorTecnicoDe(bono), 2)}</td>
-      <td>${numero(proximoPagoDe(bono), 2)}</td>
-      <td>${numero(dqDe(bono), 0)}</td>
-      <td>${numero(dfDe(bono), 0)}</td>
-      <td>${numero(cyDe(bono), 2)} %</td>
-      <td>${fechaArgentina(vencimientoDe(bono))}</td>
-    `;
+   fila.innerHTML = `
+  <td class="ticker">${ticker}</td>
+  <td>${numero(precioDe(bono), 2)}</td>
+  <td class="${claseVariacion}">
+    ${variacion > 0 ? "+" : ""}${numero(variacion, 2)} %
+  </td>
+  <td>${numero(tirDe(bono), 2)} %</td>
+  <td>${numero(temDe(bono), 2)} %</td>
+  <td>${numero(tnaDe(bono), 2)} %</td>
+  <td>${numero(duracionDe(bono), 2)}</td>
+  <td>${numero(Number(volumenDe(bono)) / 1000000, 2)}</td>
+  <td>${numero(paridadDe(bono), 2)} %</td>
+  <td>${numero(valorTecnicoDe(bono), 2)}</td>
+  <td>${numero(dqDe(bono), 0)}</td>
+  <td>${numero(dfDe(bono), 0)}</td>
+  <td>${numero(proximoPagoDe(bono), 2)}</td>
+  <td>${numero(cyDe(bono), 2)} %</td>
+  <td>${fechaArgentina(vencimientoDe(bono))}</td>
+`;
 
     fila.addEventListener("click", () => {
       seleccionarBono(bono);
