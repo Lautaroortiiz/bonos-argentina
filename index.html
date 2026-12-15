@@ -419,6 +419,8 @@
                   <th>TNA</th>
                   <th>MD</th>
                   <th>Vol(M)</th>
+                  <th>Paridad</th>
+                  <th>VT</th>
                   <th>C/$</th>
                   <th>dQ</th>
                   <th>dF</th>
@@ -628,6 +630,19 @@ function dfDe(bono) {
 function cyDe(bono) {
   return obtener(bono, ["cy", "CY"]);
 }
+    function valorTecnicoDe(bono) {
+  return obtener(
+    bono,
+    ["valor_tecnico", "Valor_tecnico"]
+  );
+}
+
+function paridadDe(bono) {
+  return obtener(
+    bono,
+    ["paridad", "Paridad"]
+  );
+}
     
     function tirDe(bono) {
       return obtener(
@@ -787,6 +802,8 @@ function cyDe(bono) {
       <td>${numero(tnaDe(bono), 2)} %</td>
       <td>${numero(duracionDe(bono), 2)}</td>
       <td>${numero(Number(volumenDe(bono)) / 1000000, 2)}</td>
+      <td>${numero(paridadDe(bono), 2)} %</td>
+      <td>${numero(valorTecnicoDe(bono), 2)}</td>
       <td>${numero(proximoPagoDe(bono), 2)}</td>
       <td>${numero(dqDe(bono), 0)}</td>
       <td>${numero(dfDe(bono), 0)}</td>
